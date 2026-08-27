@@ -1,0 +1,27 @@
+<svg id="graph" class="graph" viewBox="0 0 {{ g.w }} {{ g.h }}" role="img" aria-label="{{ g.title }}">
+    <text class="gtitle" x="{{ g.w / 2 }}" y="24" text-anchor="middle">{{ g.title }}</text>
+    {% for t in g.ygrid %}
+    <line class="grid" x1="{{ g.ml }}" x2="{{ g.ml + g.pw }}" y1="{{ '%.1f' % t.y }}" y2="{{ '%.1f' % t.y }}"/>
+    <text class="tick" x="{{ g.ml - 6 }}" y="{{ '%.1f' % (t.y + 4) }}" text-anchor="end">{{ t.label }}</text>
+    {% endfor %}
+    {% for t in g.xgrid %}
+    <line class="grid" x1="{{ '%.1f' % t.x }}" x2="{{ '%.1f' % t.x }}" y1="{{ g.mt }}" y2="{{ g.mt + g.ph }}"/>
+    <text class="tick" x="{{ '%.1f' % t.x }}" y="{{ g.mt + g.ph + 14 }}" text-anchor="middle">{{ t.label }}</text>
+    {% endfor %}
+    <line class="axis" x1="{{ g.ml }}" x2="{{ g.ml }}" y1="{{ g.mt }}" y2="{{ g.mt + g.ph }}"/>
+    <line class="axis" x1="{{ g.ml }}" x2="{{ g.ml + g.pw }}" y1="{{ g.mt + g.ph }}" y2="{{ g.mt + g.ph }}"/>
+    <text class="glabel" x="{{ g.ml + g.pw / 2 }}" y="{{ g.h - 6 }}" text-anchor="middle">Time</text>
+    <text class="glabel" x="14" y="{{ g.mt + g.ph / 2 }}" text-anchor="middle" transform="rotate(-90 14 {{ g.mt + g.ph / 2 }})">{{ g.unit }}</text>
+    {% if g.n %}
+    <polygon class="area" points="{{ g.area }}"/>
+    <polyline class="line" points="{{ g.polyline }}"/>
+    {% set s = g.stats %}
+    <circle class="pt" cx="{{ '%.1f' % s.last.x }}" cy="{{ '%.1f' % s.last.y }}" r="4"/>
+    <text class="ann" x="{{ '%.1f' % (s.last.x - 6) }}" y="{{ '%.1f' % (s.last.y - 8) }}" text-anchor="end">{{ s.last.v }}</text>
+    {% if s.max %}<text class="ann" x="{{ '%.1f' % s.max.x }}" y="{{ '%.1f' % (s.max.y - 6) }}" text-anchor="middle">max {{ s.max.v }}</text>{% endif %}
+    {# min label sits below the point unless that would run into the x axis #}
+    {% if s.min %}<text class="ann" x="{{ '%.1f' % s.min.x }}" y="{{ '%.1f' % (s.min.y - 8 if s.min.y > g.mt + g.ph - 18 else s.min.y + 14) }}" text-anchor="middle">min {{ s.min.v }}</text>{% endif %}
+    {% else %}
+    <text class="empty" x="{{ g.w / 2 }}" y="{{ g.h / 2 }}" text-anchor="middle">no data in the last {{ hours }} hours</text>
+    {% endif %}
+</svg>

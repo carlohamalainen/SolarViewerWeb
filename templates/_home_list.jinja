@@ -1,0 +1,9 @@
+<ul id="home-list" class="fields">
+    {% for it in items %}
+    <li><b><a href="{{ url_for('data_viewer', data_type=it.data_type) }}">{{ it.data_type }}</a></b>
+        {% if it.value is not none %}
+        &mdash; <span class="val">{{ it.value }} {{ it.unit }}</span> <span class="age">({{ it.age }} ago)</span>
+        {% else %}<span class="age">no data</span>{% endif %}
+    </li>
+    {% endfor %}
+</ul>

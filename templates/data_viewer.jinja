@@ -3,38 +3,30 @@
 View {{ data_type }}
 {% endblock %}
 {% block main %}
-<div class="jumbotron">
-    <h1 class="display-4">View {{ data_type }}</h1>
+{# One SSE stream per page. Changing $hours re-issues the @get (Datastar cancels the previous one from this element). #}
+{% set updates = "@get('" ~ url_for('ui_data_viewer', data_type=data_type) ~ "')" %}
+<div class="jumbotron"
+     {{ data.signals({'hours': 24, 'loaded': 0}) }}
+     {{ data.init(updates) }}
+     {{ data.on_signal_patch(updates, include='/^hours$/') }}
+     {{ data.on_interval('$loaded++') }}>
+    <h1>View {{ data_type }} {% with stale_ms=3000 %}{% include "_live.jinja" %}{% endwith %}</h1>
 
     <a href="/">Back</a>
 
-    {% set time_since = (now - data[-1][0])|int %}
-    {% if time_since > 60 and time_since < 3600 %}
-        {% set hours = 0 %}
-        {% set minutes = time_since // 60 %}
-        {% set seconds = time_since % 60 %}
-    {% elif time_since > 3600 %}
-        {% set hours = time_since // 3600 %}
-        {% set remainder = time_since % 3600 %}
-        {% set minutes = remainder // 60 %}
-        {% set seconds = remainder % 60 %}
+    {{ initial_latest|safe }}
+
+    <p><span {{ data.text('$loaded') }}>0</span> seconds since page load</p>
+
+    {% if field.graphable %}
+    <p class="ranges">
+        {% for h in ranges %}
+        <button {{ data.on('click', '$hours = ' ~ h) }} {{ data.class_(on='$hours === ' ~ h) }}>{{ h }}h</button>
+        {% endfor %}
+    </p>
+    {{ initial_graph|safe }}
     {% else %}
-        {% set hours = 0 %}
-        {% set minutes = 0 %}
-        {% set seconds = time_since %}
+    <p><i>{{ data_type }} is not graphable.</i></p>
     {% endif %}
-
-    <p>Latest Value: <b>{{ data[-1][2] }} ({{ '%02d' % hours }}:{{ '%02d' % minutes }}:{{ '%02d' % seconds }} ago)</b><br/>
-    <span id="time_since_load">0</span> seconds since page load</p><br/>
-
-    <img src="{{ url_for('graph', data_type=data_type) }}" width="100%">
-
-    <script>
-        let time_since_load = 0;
-        setInterval(() => {
-            time_since_load += 1;
-            document.getElementById("time_since_load").textContent = time_since_load;
-        }, 1000);
-    </script>
 </div>
 {% endblock %}

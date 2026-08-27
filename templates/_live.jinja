@@ -1,0 +1,7 @@
+{# Stale indicator: goes red if no tickMs signal has arrived from the server in 3× the refresh interval. #}
+<span class="live"
+      {{ data.signals({'tickMs': 0, 'seenAt': 0, 'stale': False}) }}
+      {{ data.init('$seenAt = Date.now()') }}
+      {{ data.on_signal_patch('$seenAt = Date.now()', include='/^tickMs$/') }}
+      {{ data.on_interval('$stale = Date.now() - $seenAt > ' ~ stale_ms) }}
+      {{ data.class_(stale='$stale') }}><span class="dot"></span><span {{ data.text("$stale ? 'stale' : 'live'") }}></span></span>

@@ -1,7 +1,35 @@
 <!DOCTYPE html>
 <html lang="en">
     <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>{% block title %}{% endblock %}</title>
+        <script type="module" src="{{ url_for('static', filename='datastar.js') }}"></script> <!-- Datastar v1.0.1, vendored in. -->
+        <style>
+            body { font-family: system-ui, sans-serif; margin: 1.5rem; color: #111; background: #fff; }
+            h1 { font-size: 2rem; margin: 0 0 .75rem; }
+            a { color: #0645ad; }
+            ul.fields { font-size: 20px; padding-left: 1.5rem; }
+            ul.fields li { margin-bottom: 1.3rem; }
+            .val { font-variant-numeric: tabular-nums; }
+            .age { color: #666; font-size: .85em; }
+            .live { display: inline-flex; align-items: center; gap: .4rem; font-size: .85rem; color: #555; margin-left: 1rem; }
+            .live .dot { width: .55rem; height: .55rem; border-radius: 50%; background: #1a8f3c; }
+            .live.stale .dot { background: #c0392b; }
+            .ranges button { font: inherit; padding: .2rem .7rem; margin-right: .25rem; cursor: pointer; }
+            .ranges button.on { font-weight: bold; background: #ddd; }
+            svg.graph { width: 100%; height: auto; display: block; border: 1px solid #ccc; background: #fff; }
+            .grid { stroke: #e3e3e3; stroke-width: 1; }
+            .axis { stroke: #888; stroke-width: 1; }
+            .tick { font-size: 11px; fill: #444; font-family: monospace; }
+            .gtitle { font-size: 18px; fill: #111; }
+            .glabel { font-size: 12px; fill: #444; }
+            .line { fill: none; stroke: #1f77b4; stroke-width: 2; stroke-linejoin: round; }
+            .area { fill: rgba(31,119,180,.12); }
+            .pt { fill: #1f77b4; }
+            .ann { font-size: 12px; font-family: monospace; fill: #b22d18; }
+            .empty { fill: #888; font-size: 16px; }
+        </style>
     </head>
     <body>
         {% block main %}{% endblock %}
